@@ -304,6 +304,39 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
   .hero-pick-card .hp-label { color: var(--accent); font-weight: 800; }
   .hero-pick-card .hp-pick { font-size: 24px; font-weight: 800; line-height: 1.25; color: var(--ink); margin-top: 4px; }
   .hero-pick-card .hp-plan { margin-top: 5px; color: #374151; font-size: 14px; }
+  /* 2026-11-29 sample day (Habitify pattern, approved by Billy): one labelled
+     sample day under the identity block, in this product's own idiom —
+     timed actions across one day, and the year of weekly check-ins as a
+     bar (this site has no day streak to break; the bar is weeks kept).
+     The check-in button is a working demo, not a picture. */
+  .sample-day {
+    background: #fff; color: var(--ink); border-radius: 14px;
+    padding: 14px; margin: 12px 0 0; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  }
+  .sample-day p { margin: 0; }
+  .sample-day .sd-label { color: var(--accent); font-weight: 800; font-size: 14px; }
+  .sample-day .sd-pick { font-size: 19px; font-weight: 800; line-height: 1.3; color: var(--ink); margin-top: 4px; }
+  .sample-day .sd-rows { margin-top: 6px; }
+  .sample-day .sd-row { display: flex; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .sample-day .sd-when { flex: 0 0 88px; }
+  .sample-day .sd-when b { display: block; font-size: 13px; color: var(--ink); }
+  .sample-day .sd-when span { display: block; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .sample-day .sd-what { font-size: 14px; line-height: 1.45; color: #374151; padding-top: 1px; }
+  .sample-day .sd-prog { margin-top: 10px; }
+  .sample-day .sd-prog-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .sample-day .sd-prog-line .sd-count { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .sample-day .sd-bar { height: 10px; border-radius: 999px; background: #e5e7eb; margin-top: 6px; overflow: hidden; }
+  .sample-day .sd-fill { height: 100%; width: 17.31%; border-radius: 999px; background: var(--accent); transition: width .6s ease; }
+  .sample-day .sd-btn {
+    display: block; width: 100%; min-height: 48px; margin: 12px 0 0; padding: 12px 16px;
+    font-size: 16px; font-weight: 700; color: #231303; background: var(--amber);
+    border: 2px solid var(--amber); border-radius: 12px; cursor: pointer; text-align: center;
+  }
+  .sample-day .sd-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .sample-day .sd-done { margin-top: 10px; font-size: 14px; line-height: 1.45; color: #374151; }
+  @media (prefers-reduced-motion: reduce) {
+    .sample-day .sd-fill { transition: none; }
+  }
   .areas { margin-top: 32px; }
   .areas h2 { font-size: 19px; margin: 0 0 12px; }
   .area-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -616,6 +649,58 @@ window.FLEET_CFG = {
               <p class="hp-line"><span class="hp-label">One real pick:</span> I felt drained a lot.</p>
               <p class="hp-pick">Take a short walk: 30 min, 4x a week.</p>
             </div>
+            <div class="sample-day" id="sample-day">
+              <p class="sd-label">A sample day</p>
+              <p class="sd-pick">Read for 10 minutes, 5 days a week.</p>
+              <div class="sd-rows">
+                <div class="sd-row">
+                  <p class="sd-when"><b>7:05 AM</b><span>Morning</span></p>
+                  <p class="sd-what">Ten minutes with coffee. Phone stays in the kitchen.</p>
+                </div>
+                <div class="sd-row">
+                  <p class="sd-when"><b>4:40 PM</b><span>Afternoon</span></p>
+                  <p class="sd-what">Two pages on the bus home.</p>
+                </div>
+                <div class="sd-row">
+                  <p class="sd-when"><b>9:50 PM</b><span>Night</span></p>
+                  <p class="sd-what">Last pages in bed. Lights out at 10:30.</p>
+                </div>
+              </div>
+              <div class="sd-prog">
+                <p class="sd-prog-line"><span>Weeks kept so far</span><span class="sd-count" id="sd-count">9 of 52</span></p>
+                <div class="sd-bar"><div class="sd-fill" id="sd-fill" role="progressbar" aria-label="Weeks kept so far" aria-valuemin="0" aria-valuemax="52" aria-valuenow="9"></div></div>
+              </div>
+              <button class="sd-btn" id="sd-btn" type="button">Try the weekly check-in</button>
+              <p class="sd-done" id="sd-done" aria-live="polite" hidden>Done. One tap, once a week. That is the whole check-in.</p>
+            </div>
+            <script>
+            (function () {
+              var btn = document.getElementById("sd-btn");
+              if (!btn) return;
+              var fill = document.getElementById("sd-fill");
+              var count = document.getElementById("sd-count");
+              var done = document.getElementById("sd-done");
+              var checked = false;
+              btn.addEventListener("click", function () {
+                if (!checked) {
+                  checked = true;
+                  fill.style.width = (10 * 100 / 52) + "%";
+                  fill.setAttribute("aria-valuenow", "10");
+                  count.textContent = "10 of 52";
+                  done.hidden = false;
+                  btn.textContent = "Pick yours now";
+                  return;
+                }
+                var q1 = document.getElementById("hero-q1");
+                if (q1) {
+                  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                  q1.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+                  var chip = q1.querySelector(".chip");
+                  if (chip) chip.focus({ preventScroll: true });
+                }
+              });
+            })();
+            </script>
             <p class="sub">Four questions. Two optional lines. One resolution, sized to your week.</p>
             <div class="hero-q1" id="hero-q1">
               <h2 class="hq-title">Pick one part of your life.</h2>
